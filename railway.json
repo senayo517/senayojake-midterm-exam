@@ -1,0 +1,12 @@
+{
+    "$schema": "https://railway.app/railway.schema.json",
+    "build": {
+        "buildCommand": "composer install --no-dev --optimize-autoloader --no-interaction && npm ci --include=dev && npm run build"
+    },
+    "deploy": {
+        "startCommand": "php artisan serve --host 0.0.0.0 --port $PORT",
+        "healthcheckPath": "/up",
+        "healthcheckTimeout": 100,
+        "restartPolicyType": "ON_FAILURE"
+    }
+}

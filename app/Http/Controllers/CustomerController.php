@@ -3,63 +3,82 @@
 namespace App\Http\Controllers;
 
 use App\Models\customer;
+use App\Services\PawnLoanService;
+use App\Services\CustomerService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(
+        private readonly PawnLoanService $pawnLoanService,
+        private readonly CustomerService $customerService,
+    )
+    {
+    }
+
     public function index()
     {
-        //
+        return response()->json($this->customerService->all());
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return response()->json([
+            'customer_id_no' => '',
+            'customer_name' => '',
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
-    {
-        //
+    { 
+
+        $validated = $request->validate([
+            'customer_id_no' => ['required', 'string', 'max:50'],
+            'customer_name' => ['required', 'string', 'max:100'],
+        ]);
+        $validated['customer_id_no'] = $this->pawnLoanService->formatCustomerId($validated['customer_id_no']);
+        $request->merge(['customer_id_no' => $validated['customer_id_no']]);
+        $request->validate([
+            'customer_id_no' => [Rule::unique('customers', 'customer_id_no')],
+        ]);
+        $customer = $this->customerService->create($validated);
+
+        return response()->json($customer, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(customer $customer)
     {
-        //
+        return response()->json($this->customerService->find($customer));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(customer $customer)
     {
-        //
+        return response()->json($this->customerService->find($customer));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, customer $customer)
     {
-        //
+        $validated = $request->validate([
+            'customer_id_no' => ['sometimes', 'string', 'max:50'],
+            'customer_name' => ['sometimes', 'string', 'max:100'],
+        ]);
+
+        if (isset($validated['customer_id_no'])) {
+            $validated['customer_id_no'] = $this->pawnLoanService->formatCustomerId($validated['customer_id_no']);
+            $request->merge(['customer_id_no' => $validated['customer_id_no']]);
+            $request->validate([
+                'customer_id_no' => [Rule::unique('customers', 'customer_id_no')->ignore($customer->getKey())],
+            ]);
+        }
+
+        return response()->json($this->customerService->update($customer, $validated));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(customer $customer)
     {
-        //
+        $this->customerService->delete($customer);
+
+        return response()->json(null, 204);
     }
 }

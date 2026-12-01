@@ -1,16 +1,18 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', function () {
-    return Inertia::render('welcome');
+    return redirect()->route('dashboard');
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::get('dashboard', \App\Http\Controllers\DashboardController::class)->name('dashboard');
+
+    Route::resource('customers', \App\Http\Controllers\CustomerController::class);
+    Route::resource('item-categories', \App\Http\Controllers\ItemcategoryController::class);
+    Route::resource('pawned-items', \App\Http\Controllers\PawneditemController::class);
+    Route::resource('pawn-loans', \App\Http\Controllers\PawnLoansController::class);
 });
 
 require __DIR__.'/settings.php';

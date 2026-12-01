@@ -13,14 +13,10 @@ return new class extends Migration
     {
         Schema::create('pawneditems', function (Blueprint $table) {
             $table->id('item_id');
-            $table->foreignld('customer_id')
-            ->constrained('customer', customer_id)
-            ->oneDELETE('cascade');
-            $table->foreignld('category_id')
-            ->constrained('item_categories,' 'category_id')
-            ->oneDELETE('restrict');
+            $table->foreignId('customer_id')->constrained('customers')->cascadeOnDelete();
+            $table->foreignId('category_id')->constrained('itemcategories', 'category_id')->restrictOnDelete();
             $table->text('item_description');
-            $
+            $table->timestamps();
         });
     }
 

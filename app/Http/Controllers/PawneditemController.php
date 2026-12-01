@@ -3,63 +3,71 @@
 namespace App\Http\Controllers;
 
 use App\Models\pawneditem;
+use App\Services\PawnedItemService;
 use Illuminate\Http\Request;
 
 class PawneditemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(private readonly PawnedItemService $pawnedItemService)
+    {
+    }
+
     public function index()
     {
-        //
+        return response()->json($this->pawnedItemService->all());
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return response()->json([
+            'customer_id' => null,
+            'category_id' => null,
+            'item_description' => '',
+            ...$this->pawnedItemService->options(),
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'customer_id' => ['required', 'integer', 'exists:customers,id'],
+            'category_id' => ['required', 'integer', 'exists:itemcategories,category_id'],
+            'item_description' => ['required', 'string', 'max:10000'],
+        ]);
+
+        $pawnedItem = $this->pawnedItemService->create($validated);
+
+        return response()->json($pawnedItem, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(pawneditem $pawneditem)
+    public function show(pawneditem $pawned_item)
     {
-        //
+        return response()->json($this->pawnedItemService->find($pawned_item));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(pawneditem $pawneditem)
+    public function edit(pawneditem $pawned_item)
     {
-        //
+        return response()->json([
+            'item' => $this->pawnedItemService->find($pawned_item),
+            ...$this->pawnedItemService->options(),
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, pawneditem $pawneditem)
+    public function update(Request $request, pawneditem $pawned_item)
     {
-        //
+        $validated = $request->validate([
+            'customer_id' => ['sometimes', 'integer', 'exists:customers,id'],
+            'category_id' => ['sometimes', 'integer', 'exists:itemcategories,category_id'],
+            'item_description' => ['sometimes', 'string', 'max:10000'],
+        ]);
+
+        return response()->json($this->pawnedItemService->update($pawned_item, $validated));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(pawneditem $pawneditem)
+    public function destroy(pawneditem $pawned_item)
     {
-        //
+        $this->pawnedItemService->delete($pawned_item);
+
+        return response()->json(null, 204);
     }
 }
